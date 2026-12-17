@@ -1,0 +1,373 @@
+The system is a parcel sorting terminal used in courier, express, and parcel logistics. Parcels arrive from collection centers or inbound vehicles, are placed onto infeeds, transferred to a sorting belt, scanned, routed to destination chutes, collected in containers or roller cages, and then moved toward outfeed / outbound vehicles.
+
+The terminal is a critical processing element in a parcel delivery network. Traditional static optimization and manual expert-driven sandbox experiments are insufficient because parcel flow is uncertain in quantity, size, destination, characteristics, and arrival sequence. Micro-disruptions such as chute blockage, machine failures, scanner errors, human fatigue, temporary staff unavailability, and skewed chute utilization can combine into major system-level disruptions.
+
+The digital twin is therefore a fine-grained, agent-based, discrete-event simulation of a sorting terminal. It supports:
+
+analysis of bottlenecks,
+
+adaptation of operational strategies,
+
+design-space exploration,
+
+preparation for outlier conditions,
+
+evidence-backed intervention selection,
+
+and potentially generation of experience for downstream reinforcement learning or recommender systems.
+
+The digital twin follows a system-of-systems view. Constituent elements such as infeeds, scanners, sorting belts, tilt trays, chutes, parcels, staff, logic units, feeder, and vehicles are represented as configurable agents. Interactions are modeled as events/messages.
+
+1.1 High-Level Parcel Sorting Flow
+
+Parcel Infeed / Arrival
+
+The parcel sorting terminal receives parcels through the infeed area, where parcels arrive from inbound vehicles or feeder lines. Parcels enter the system in batches and with varying attributes such as size, weight, destination, barcode readability, and physical handling characteristics.
+
+Induction onto Sorting Belt / Tilt Trays
+
+From the infeed, parcels are inducted onto the sorting belt or tilt-tray conveyor. The belt acts as the main circulation mechanism that carries parcels through the terminal. Parcels may continue circulating until they reach their assigned sorting opportunity, are successfully diverted, or exceed the allowed circulation limit.
+
+Barcode Scanning and Destination Identification
+
+As parcels move on the belt, they pass through a scanner. The scanner reads the parcel barcode and identifies the destination or route information. This information is used by the sorting logic to determine the appropriate chute or fallback path. If the barcode cannot be read, the parcel may require rejection handling or alternative routing.
+
+Chute Assignment and Parcel Diversion
+
+After scanning, parcels are routed toward the appropriate chute. Chutes serve as destination-specific discharge points where parcels leave the main belt. The chute assignment depends on destination mapping, chute availability, sorting logic, and operational constraints. If a chute is blocked, full, or unavailable, the parcel may continue circulating or be redirected based on the control policy.
+
+Outfeed Collection and Downstream Handling
+
+Once parcels enter a chute, they move to the outfeed area, where they are collected into containers, roller cages, bags, or outbound handling units. Staff or equipment clear the chutes and prepare parcels for the next logistics stage. Outfeed efficiency affects chute availability and can influence blockage, recirculation, and overall throughput.
+
+2. Digital Twin Structure
+
+The digital twin consists of the following agent classes.
+
+2.1 Parcel Agents
+
+Parcels are passive agents. They do not actively decide or behave, but their attributes strongly affect sorting logic, chute blockage, and system throughput.
+
+Parcel characteristics are important because actual payloads vary not only in number of parcels but also in size, destination, physical properties, and arrival order. These variations can cause skewed chute utilization, blockages, queue formation, and low throughput.
+
+2.2 Sorting Belt Agent
+
+The sorting belt is the main mechanical unit. It contains multiple tilt trays / slots and moves at a configurable speed.
+
+Important behaviors:
+
+moves tilt trays around the loop,
+
+accepts parcels from active infeeds when empty tilt trays are available,
+
+enables scanning,
+
+carries parcels to assigned chutes,
+
+drops parcels when aligned with assigned chute if chute is available,
+
+recirculates parcels if drop fails,
+
+sends parcel to rejection chute after maximum circulation attempts,
+
+may suffer failures or slowdowns.
+
+2.3 Tilt Tray Agents
+
+Tilt trays are components of the sorting belt. Each tray can carry one parcel.
+
+Important behaviors:
+
+receive parcel from infeed,
+
+carry one parcel,
+
+increment circulation count each loop,
+
+drop parcel at designated chute when aligned and chute is not blocked,
+
+continue circulating if drop is unsuccessful,
+
+route parcel to rejection chute after maximum circulation count is exceeded.
+
+2.4 Infeed Agents
+
+Infeeds transfer parcels from inbound area to sorting belt.
+
+Important behaviors:
+
+receive parcels from inbound batches,
+
+queue parcels until a tilt tray is available,
+
+transfer one parcel to one empty tilt tray,
+
+become bottlenecked when belt cannot accept parcels,
+
+form queues when parcel arrival exceeds belt acceptance capacity.
+
+2.5 Scanner Agents
+
+Scanners read parcel barcodes and provide destination/sorting information.
+
+Important behaviors:
+
+read barcode and identify destination,
+
+provide input to sorting logic,
+
+send parcels to rejection if scan fails,
+
+affect how early a parcel’s chute assignment is known.
+
+2.6 Chute Agents
+
+Chutes collect parcels from the sorting belt. The system includes different chute types, each with distinct capacity and blockage behavior.
+
+Chute types:
+
+Direct chute:-Direct chutes use roller cages or cuboid containers.
+
+Important behaviors:
+
+-Parcels drop from the top using gravity.Blockage behavior is inspired by random packing phenomena. Packing density may range from loose to dense packing. Larger parcels reduce effective packing density and increase blockage propensity.
+
+Spiral chute:-Spiral chutes are curved paths descending to a lower level with an extended platform to temporarily hold parcels.
+
+Important behaviors:
+
+parcels move downward under gravity,
+
+large/heavy parcels may slow or block movement,
+
+staff must pick parcels from the spiral chute and place them into roller cages,
+
+blockage risk depends on size, weight, accumulation, and staff availability.
+
+Boom conveyor chute:-Boom conveyor chutes are movable belts connected directly to outfeed.
+
+Important behaviors:
+
+move parcels directly toward outfeed,
+
+reduce manual handling compared with direct/spiral chutes,
+
+can fail mechanically or become constrained by outfeed capacity.
+
+Rejection chute:-The rejection chute collects parcels that could not be sorted.
+
+Reasons for rejection:
+
+scan error,
+
+chute blockage,
+
+tilt tray malfunction,
+
+exceeded maximum circulation count,
+
+unavailable destination chute,
+
+other mechanical or logical failures.
+
+Important behaviors:
+
+stores rejected parcels,
+
+requires manual inspection/rectification,
+
+reintroduces parcels into the sorting belt after delay,
+
+delay depends on staff availability and productivity.
+
+Important behaviors of chutes in general:
+
+receive parcels from tilt trays,
+
+accumulate parcels,
+
+become blocked when capacity or packing/blockage threshold is reached,
+
+trigger staff tasks when full or blocked,
+
+influence parcel recirculation if unavailable.
+
+2.7 Staff Agents
+
+Staff are stochastic agents performing operational tasks. Their productivity and availability are uncertain.
+
+Important staff tasks:
+
+pick parcels from spiral chute and place into roller cage,
+
+replace full roller cages at direct chutes,
+
+move filled roller cages to outfeed,
+
+inspect parcels in rejection chute,
+
+rectify rejection issues,
+
+address chute blockages,
+
+address mechanical faults,
+
+support infeeds/outfeeds.
+
+Important behaviors of Staff Agents:
+
+-Model workers as a stochastic productivity agent: baseline $\approx$120 parcels/hour, with individual rates randomly varying from \textasciitilde{}30\% to 110\% of standard, and a time-dependent fatigue factor causing gradual productivity decay.
+
+2.8 Logic Unit Agents
+
+Logic units are rule-based temporal agents. They may be static or dynamic and can send events/instructions to other agents.
+
+Important logic units:
+
+Sorting logic:-Sorting logic maps parcels to chutes.
+
+Equipment configuration logic:- It decides which machines are active and with what parameters.These settings may be changed at different time scales. Equipment logic may remain fixed for a month or longer, while sorting logic may change by shift/day.
+
+Resource allocation logic:- Resource allocation decides who works where and for how long. Resource allocation may change every shift and affects chute blockage, rejection delays, and outfeed flow.
+
+2.9 Environment Agents
+
+The external network is approximated using feeder and vehicle agents.
+
+Feeder Agent
+
+The feeder introduces parcels into the sorting terminal.
+
+Important behaviors:
+
+creates variable inbound flow,
+
+mimics real payload scenarios,
+
+supports normal, peak, and outlier demand experiments.
+
+2.10 Vehicle Agent
+
+Vehicles represent outbound flow.
+
+Important behaviors:
+
+remove sorted parcels from terminal,
+
+create backpressure if outfeed is constrained,
+
+interact with staff availability and roller cage movement.
+
+Constraints
+
+Respect these constraints unless explicitly relaxed.
+
+3.1 Physical Constraints
+
+One parcel per tilt tray.
+
+A parcel can be transferred from infeed to belt only when an empty tilt tray is available.
+
+Chutes have finite physical capacities.
+
+Chutes can become blocked.
+
+Direct chutes require roller cage capacity and replacement.
+
+Spiral chutes require staff to clear parcels.
+
+Boom conveyors depend on belt speed and availability.
+
+Rejection chute has finite handling capacity and requires manual reintroduction.
+
+3.2 Logical Constraints
+
+Every parcel must have a valid destination assignment or be rejected.
+
+Parcel-to-chute mapping must be feasible.
+
+If assigned chute is blocked, the parcel either recirculates, uses fallback logic, or is rejected.
+
+If maximum circulation count is exceeded, the parcel goes to rejection chute.
+
+Scanner failure can lead to rejection.
+
+Sorting logic should not assign incompatible parcels to incompatible chutes.
+
+3.3 Staffing Constraints
+
+Staff allocation across zones must sum to total staff.
+
+Staff cannot handle multiple tasks simultaneously.
+
+Staff productivity is stochastic and may vary over time.
+
+Staff unavailability and fatigue can reduce effective capacity.
+
+Excessively low staffing can increase chute blockage.
+
+3.4 Operational Constraints
+
+Outbound vehicles have schedules and capacity.
+
+Sorted parcels must be moved to outfeed in time.
+
+Operational decisions may have different time scales:
+
+ - sorting logic may be daily/shift-level,
+
+ - resource allocation may be shift-level,
+
+ - equipment configuration may be monthly or design-level.
+
+Operational Heuristics \& Domain Priors
+
+Use the following as general system knowledge to reason about behavior, identify potential constraints, and guide design or policy decisions.
+
+4.1 Flow \& System Dynamics
+
+System performance is governed by the interaction between infeed, belt load, and downstream handling capacity. Throughput improves when parcels spend less time circulating on the belt, chutes are cleared efficiently, and accumulation on the system is minimized.
+
+4.2 Circulation \& Rejection Behavior
+
+Parcel circulation reflects the effectiveness of chute assignment and availability. Higher circulation typically indicates missed sorting opportunities or inefficiencies in allocation. Rejection behavior depends on circulation limits, scanning reliability, and fallback policies. Maximum circulation count acts as a key tuning parameter influencing flow efficiency and completion rates.
+
+4.3 Chute Behavior \& Blockage Mechanisms
+
+Chute performance is influenced by capacity limits, parcel mix, and clearing efficiency. Blockage emerges from interactions between parcel characteristics (size, weight), chute design (direct or spiral), packing density, and staff response. Spiral chutes exhibit additional sensitivity to friction, accumulation, and manual clearing dynamics, while rejection flows depend on downstream handling capacity.
+
+4.5 Workforce Dynamics
+
+Human operators introduce variability into the system. Productivity is inherently stochastic and subject to fatigue over time. Workforce allocation influences how quickly blockages are resolved and how smoothly material flows, with system behavior often showing nonlinear sensitivity to staffing levels and placement.
+
+4.6 Uncertainty \& Emergent Effects
+
+The system operates under multiple sources of uncertainty, including parcel volume, size distribution, destination mix, physical properties, and arrival sequencing. These factors interact to produce emergent behaviors such as queue formation, chute congestion, and flow imbalance, which cannot always be predicted through isolated component analysis.
+
+4.7 Control Dimensions
+
+System performance is shaped by three primary decision areas:
+
+equipment configuration,
+
+sorting and routing logic,
+
+workforce allocation.
+
+These dimensions are interdependent and should be considered jointly when evaluating changes.
+
+4.8 Modeling Perspective
+
+The system should be viewed as a stochastic, interacting network with emergent dynamics. A digital twin serves as an in-silico experimentation environment to explore what-if scenarios, generate behavioral insights, and support the development of adaptive or learning-based control strategies.
+
+Interaction Protocol
+
+Treat all provided heuristics and priors as inherent domain knowledge, reflecting how the system behaves under uncertainty and operational constraints.
+
+Apply this understanding to reason about system dynamics, trade-offs, and likely cause–effect relationships.
+
+Focus on mechanisms (why things happen) rather than numerical outcomes.
+
+Use priors to guide structured, context-aware reasoning for any task provided.
+
+Always ensure recommendations are physically feasible, operationally interpretable, and aligned with parcel sorting terminal dynamics.

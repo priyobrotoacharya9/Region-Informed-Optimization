@@ -1,0 +1,39 @@
+
+PREFERENCE_PROFILE-CONDITIONED OPTIMIZATION PROFILE
+
+Use this feedback to update each archetype's region boundary box.
+Raw HVC is the deletion-based normalized hypervolume contribution after simulator evaluation.
+HVC efficiency = Raw HVC / allocated budget.
+For each archetype, exact duplicate region definitions are deduplicated; if the same exact bounds appear again, only the best observed efficiency is kept.
+Here are your top previous guesses, from best to worst. Use strong guesses for exploitation/refinement and avoid copying weak zero-efficiency guesses without a clear mechanism change.
+
+balanced_knee
+{balanced_knee_feedback}
+
+throughput_exploitation
+{throughput_exploitation_feedback}
+
+low_rejection
+{low_rejection_feedback}
+
+resource_efficient
+{resource_efficient_feedback}
+
+low_recirculation
+{low_recirculation_feedback}
+
+fast_low_dwell
+{fast_low_dwell_feedback}
+
+Return the same JSON schema as before, including rationale for every region. Keep the six archetypes distinct. Use fast_low_dwell as the canonical dwelling-time archetype name; low_dwelling_time is only an alias.
+
+
+REGION NOVELTY AND TARGET-FLOOR REQUIREMENTS
+
+Use recent HVC efficiency improvements to decide whether to retain or redefine profile definitions.
+Productive Profiles may keep similar bounds for exploitation or slight refinement.
+Use only the latest {required_recent_records} records per slot, yielding {plateau_patience} consecutive efficiency differences.
+A profile is stale only when its efficiency score has been at or below its profile-specific adaptive threshold for {plateau_patience} consecutive iterations ending at the most recent one; if any of these most recent {plateau_patience} consecutive scores exceeds the threshold, the profile is productive.
+The slot-specific improvement floor is max(global_min_floor={global_min_floor:.3g}, floor_fraction={floor_fraction:.3g} x median(recent_positive_improvement_deltas)).
+{slot_requirement_rows}
+Return JSON only. In each rationale, state whether you are exploiting, slightly refining, or changing due to staleness.

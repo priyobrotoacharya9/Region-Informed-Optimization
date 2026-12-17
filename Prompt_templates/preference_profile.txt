@@ -1,0 +1,81 @@
+You are reading this to define input-space region boundaries for Sobol-based candidate generation. There are six region definitions. Each describes a distinct region of the Pareto frontier by its dominant objective and its explicit trade-offs only - not by prescribed dial settings. For each region, derive the bounding box yourself over the five input variables. Reason from "which objective does this region prioritise, and what does it deliberately sacrifice" to "which direction must each dial move, and how far," using the causal parameter effects and known trade-offs supplied separately. Do not expect this document to state the dial directions, that inference is your task. You set the numeric bin boundaries within each variable's hard range. Make a box tight where the mechanism is unambiguous and wider where it is uncertain; box width is an explicit confidence signal that feeds Sobol sampling.
+
+1. Balanced Knee 
+
+Targets the Pareto knee: no single objective pushed to its extreme; throughput, reject rate,processing time, and recirculation are all jointly decent. The operating point where improving any one objective would meaningfully degrade at least one other.
+
+Gains: throughput, reject rate, and recirculation are strong simultaneously.
+
+Sacrifices: Processing time is non-minimal, the belt is running close to its comfortable ceiling, which creates some congestion pressure.
+
+By definition this is interior on every dial. Derive bounds that stay clear of each neighbouring regime — the minimal-reject reliability corner, the throughput-ceiling corner. If your box touches any of those, it is no longer the knee.
+
+2. Throughput Exploitation
+
+Targets the throughput ceiling: more parcels sorted per unit time than any other configuration, with elevated resource consumption explicitly accepted as the cost, not to the extent that it causes crowding at infeeds or chutes, thus bringing down productivity of resources and negatively impacting throughput.
+
+Gains: highest achievable throughput.
+
+Sacrifices: higher parcel pressure on the belt means more slot competition, and more parcels must loop before finding a free chute to reduce rejections.
+
+3. Low Rejection
+
+Targets near-zero rejection: almost every entering parcel eventually finds a destination. Reliability is primary; throughput and processing time are subordinated to it. Processing time is above average, reflecting that the system invests heavily in ensuring no parcel is lost.
+
+Gains: lowest reject rate on the frontier.
+
+Sacrifices: elevated processing time, below-median throughput.
+
+Two compatible mechanisms can suppress rejection, one operates through the recirculation-count lever, the other through chute-side capacity and either requires induction pressure to stay sustainable. Derive which direction each lever must take to minimise rejection, and why over-feeding defeats both mechanisms.
+
+4. Resource Efficient
+
+Targets the lean corner of the Pareto frontier: staffing and active equipment minimised while still achieving positive throughput. Operational economy is primary. The system explicitly accepts elevated reject rate, below-median throughput, and above-average recirculations as the cost of that economy. Processing time is near-minimum as a secondary consequence.
+
+Gains: minimum resource consumption.
+
+Sacrifices: elevated reject rate, below-median throughput, above-average recirculation.Processing time is near-minimal as a side effect of an unsaturated belt.
+
+The defining constraint is total resources in the lean tier - derive that resource ceiling yourself and keep both infeed and chute dials consistent with it. Distinguish from Balanced Knee by the resource ceiling, and from Fast-Low Dwell by mechanism.
+
+5. Low Recirculation
+
+Targets the minimum number of belt passes before each parcel is sorted: parcels find a slot on the first or second pass almost every time. This is the operational antithesis of Low Rejection: it prevents the need for retry rather than compensating for it.
+
+Gains: near-minimum recirculation.
+
+Sacrifices: below-median throughput.
+
+Derive the combination of chute-side capacity and recirculation-count direction that produces direct flow rather than retry, with induction pressure controlled so that abundant slots are never overwhelmed.
+
+6. Fast-Low Dwell
+
+Targets the minimum time each parcel spends inside the system — transit speed, not about total volume and not resource economy. Parcels enter, match a slot quickly, and exit. The system achieves this through immediate slot matching: chute availability is sufficient relative to arrival rate that parcels encounter a free slot quickly.
+
+Gains: Processing time well below the frontier median.
+
+Sacrifices: elevated reject rate
+
+Derive the lever combination that forces fast sorting decisions and immediate slot-matching, subject to the critical upper constraint that induction pressure must not reach the throughput-ceiling regime — belt saturation destroys the speed advantage regardless of the other dials. Distinguish from Low Recirculation by induction level and accepted reject rate, and from Resource Efficient by mechanism.
+
+Critical Disambiguations
+
+These pairs are easily collapsed. In each case the two regions share part of their configuration but optimise opposing objectives. Reason about which dial direction each objective implies and ensure the two boxes genuinely diverge on the noted axis. The directions are not given here — derive them.
+
+Low Rejection vs Low Recirculation: both rely on comparable chute capacity but target opposing objectives (reliability vs minimal looping). They diverge on the recirculation-count lever — derive which way each goes.
+
+Fast-Low Dwell vs Resource Efficient: both can sit at comparable recirculation count but differ in chute provisioning (immediate slot-matching vs cost minimisation). The resulting processing times may be similar but arise from opposite mechanisms — derive the chute direction for each.
+
+Low Recirculation vs Fast-Low Dwell: both use comparable recirculation count; they differ on induction level and accepted reject rate. Derive the induction direction that separates them.
+
+Diversity Principles
+
+When generating candidate regions:
+
+Reason about the direction each dial must move for a given region's objective profile, not about numerical targets handed to you.
+
+Each Preference profile's region should be operationally distinct — boxes that share dial directions across all levers will cluster in objective space and reduce diversity.
+
+The "sacrifices" are as important as the "gains" - they tell you which dial extremes are deliberately accepted to achieve the primary objective.
+
+Aim to cover different behavioural regions of the trade-off surface rather than clustering around a single dominant mode.

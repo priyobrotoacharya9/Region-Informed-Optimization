@@ -1,0 +1,20 @@
+
+Throughput vs Processing Time: Higher throughput often means parcels stay longer in the terminal because more parcels are successfully retained, sorted, and cleared instead of quickly rejected.
+
+Throughput vs Resources: More chute and infeed resources can improve throughput, but gains are nonlinear. Very high resources can become wasteful or harmful if workers crowd the same chute area or if the belt/chute system is already the bottleneck.
+
+Recirculation vs Reject Rate: Higher MaxRC reduces rejection because parcels get more chances to find an available chute, but it increases belt residence time, recirculation, and congestion risk.
+
+Recirculation vs Throughput: Very low MaxRC clears the belt quickly but may reject parcels too early.
+
+Infeed Resources vs Downstream Congestion: More infeed resources only help if the sorting belt and chutes can absorb the flow. If chutes are blocked or belt slots are occupied by recirculating parcels, more infeed effort can increase queues/dwell instead of throughput.
+
+Chute Resources vs Blockage: Chute resources are often more throughput-critical than infeed resources because blocked chutes force parcels to recirculate or reject. But over-allocating people to nearby chutes can reduce productivity due to crowding.
+
+Zone balance matters more than total resources: A configuration with moderate total resources but correct East/West and North/South balance can beat a larger but poorly balanced workforce.
+
+Chute utilization skew creates hidden bottlenecks: Even with enough total chute resources, skewed parcel-to-chute mapping can overload specific chutes, causing blockage, recirculation, dwell time, and reject-rate increases.
+
+Reject minimization conflicts with speed: Near-zero reject configurations usually pay with higher dwell time and recirculation.
+
+The simulator is stochastic because staff productivity, fatigue, unavailability, failures, and parcel heterogeneity affect outcomes. Promising Pareto candidates should be resampled or locally perturbed before trusting them.

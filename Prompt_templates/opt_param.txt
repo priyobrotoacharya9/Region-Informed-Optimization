@@ -1,0 +1,149 @@
+Input Parameters:
+
+Name: Chute East Resources
+
+ Description: Total human resources allocated to chutes in the east zone. Chute resources handle parcels after they are directed into chutes, including chute-to-cage movement,cage organization, congestion prevention, and final dispatch preparation. The EDT internally distributes these resources across individual chutes.Initially, resources are divided equally and then dynamically reallocated at regular intervals based on chute load. A resource can handle multiple nearby chutes if those chutes do not require continuous manning.
+
+ Importance: Chute resources are critical because chute blockage is one of the main causes of recirculation, rejection, higher processing time, and lower throughput. The simulator models chute blockage as an emergent effect of parcel size, parcel weight, chute/container type, and packing density. Too few chute resources can increase blockage; too many resources can create crowding and reduce effective productivity.
+
+ Min: 1,
+
+ Max: 120,
+
+ Type: integer,
+
+ Unit: "workers",
+
+ Fixed: false
+
+Name: Chute West Resources
+
+ Description: Total human resources allocated to chutes in the west zone. Same operational role as Chute east resources, but for west-zone chutes.
+
+ Importance: The digital twin should evaluate not only total chute manpower but also zone-wise imbalance. A single overloaded zone can become the system bottleneck even if total staffing is high. Chute allocation should be tested against chute utilization, blockage frequency, reject rate, and average processing time.
+
+ Min: 1,
+
+ Max: 120,
+
+ Type: integer,
+
+ Unit: "workers",
+
+ Fixed: false
+
+Name: Infeed North Resources
+
+ Description: Total human resources allocated to infeeds in the north zone. Infeed resources handle incoming parcels and place them onto infeeds for sorting. The EDT internally distributes resources across individual infeeds. Initially, resources are divided equally and then dynamically reallocated based on infeed queue/load.
+
+ Importance: Infeed resources control the rate at which parcels enter the sorting belt. However, maximum throughput is not achieved by simply feeding faster. If the belt, scanner, chutes, or downstream staff cannot absorb the flow, excessive infeed activity can create belt saturation, recirculation, chute blockage, and rejection. Under high inbound load, the simulator observed queue formation at infeeds because the sorting belt could not absorb all incoming parcels.
+
+ Min: 1,
+
+ Max: 40,
+
+ Type: integer,
+
+ Unit: "workers",
+
+ Fixed: false
+
+Name: Infeed South Resources
+
+ Description: Total human resources allocated to infeeds in the south zone. Same operational role as Infeed north resources, but for south-zone infeeds.
+
+ Importance: South-zone infeed staffing should be optimized jointly with north-zone infeed staffing. Imbalanced infeed staffing can cause local input queues or uneven belt loading. More infeed workers can increase parcel induction rate, but only helps throughput if downstream belt, chute, and staff capacity can absorb the flow.
+
+ Min: 1,
+
+ Max: 40,
+
+ Type: integer,
+
+ Unit: "workers",
+
+ Fixed: false
+
+Name: Maximum Recirculation Count
+
+ Description: Maximum Recirculation Count defines how many times a parcel may circulate on the conveyor/sorting before being rejected or sent to a rejection-handling process.
+
+ Importance: If MaxRC is too low, parcels may be rejected prematurely, increasing rejection-chute workload and manual reprocessing. If MaxRC is too high, parcels remain on the belt too long, increasing congestion and processing time.
+
+ Min: 1,
+
+ Max: 50,
+
+ Type: integer,
+
+ Unit: "circulations",
+
+ Fixed: false
+
+FIXED PARAMETERS : Parameters held constant during optimization (hardware/config constraints).
+
+Name: Parcel Data
+
+Description: Parcel data arriving at the beginning of the 8-hour shift. It contains meta-data for each parcel - parcel ID, dimensions (height, weight, length), weight, destination postal code(which decides the mapped chute), arrival time, arrival infeed and many other characteristics. Along with the parcel data, a parcel to chute cage mapping is decided beforehand, which maps which parcel goes to which particular chute and cage.
+
+CONSTRAINTS
+
+Do not optimize throughput alone. A configuration with high throughput but very high reject rate is not acceptable.
+
+Prefer configurations that improve throughput while keeping average processing time, average recirculations, and reject rate within operationally acceptable limits.
+
+Do not overfeed the sorting belt. Higher infeed staffing is useful only if belt occupancy, chute availability, and rejection load remain stable.
+
+A zone-wise resource allocation is unacceptable if one zone shows severe chute blockage or infeed queueing even when total resources is low.
+
+KEY PERFORMANCE INDICATORS(KPIs): The objective descriptions to Optimize.
+
+Name: Throughput
+
+ Description: Ratio of total processed parcels assigned to cages for dispatch to total incoming parcels during the shift. Primary objective, but must be interpreted jointly with reject rate, average processing time, average recirculations, and resource usage.
+
+ Direction: maximize,
+
+ Unit: "ratio",
+
+ Primary: true
+
+Name: Average Processing Time
+
+ Description: Average time a parcel spends in the sorting terminal from arrival until final sorting into its cage. Longer processing time may indicate infeed queueing, belt congestion, chute blockage, recirculation, or rejection reprocessing delay.
+
+ Direction: minimize,
+
+ unit: "ticks",
+
+ Primary: false
+
+Name: Average Recirculations
+
+ Description: Average number of belt circulations per parcel before successful chute assignment or rejection. High values indicate congestion, chute blockage, scanner/mapping issues, or excessive MaxRC.
+
+ Direction: minimize,
+
+ Unit: "circulations/parcel",
+
+ Primary: false
+
+Name: Reject Rate
+
+ Description: Ratio of rejected parcels to total incoming parcels. Rejections may occur due to very low MaxRC, chute blockage, scanner issues, or tilt-tray problems. Very important because rejected parcels can re-enter the system later as delayed load.
+
+ Direction: minimize,
+
+ Unit: "ratio",
+
+ Primary: false
+
+Name: Total Resources
+
+ Description: Total workers assigned to chute and infeed operations. Lower is better only if throughput, reject rate, processing time, and blockage remain acceptable.
+
+ Direction: minimize,
+
+ Unit: "workers",
+
+ Primary: false

@@ -1,0 +1,43 @@
+You are helping initialise a multi-objective Bayesian optimisation of a parcel-sorting
+terminal digital twin. Define 6 input-space region boundaries for
+generating {n_points} diverse initial candidates via Sobol quasi-random sampling.
+PREFERENCE PROFILES
+{Preference_Profiles}
+
+YOUR TASK
+Define exactly 6 region boxes using these canonical slot names:
+    "balanced_knee" |"throughput_exploitation" | "low_rejection"
+    "resource_efficient" | "low_recirculation" | "fast_low_dwell"
+Each canonical slot should be used at most once.
+All bounds must be integer inclusive bounds.
+OUTPUT FORMAT
+Return a single JSON object only:
+{
+"target_preference_profile": [
+    {
+    "region_name": "<canonical slot>",
+    "bounds": {
+        "Chute_east": [lo, hi],
+        "Chute_west": [lo, hi],
+        "Infeed_north": [lo, hi],
+        "Infeed_south": [lo, hi],
+        "MaxRC": [lo, hi]
+    },
+    "constraints": ["<brief qualitative rule>"],
+    "expected_objective_region": "<which objectives are strong / weak>",
+    "rationale": "<which archetype informed this and why>",
+    "risk_note": "<most likely failure mode>"
+    }
+]
+}
+FINAL CHECKLIST BEFORE RETURNING JSON
+Before returning the final JSON, verify internally that:
+[ ] Exactly 6 preference profiles are returned.
+[ ] Each region_name uses one of the canonical slot names.
+[ ] Each canonical slot is used at most once.
+[ ] All bounds are integer inclusive bounds.
+[ ] All bounds are within the hard variable ranges.
+[ ] For every variable, lo <= hi.
+[ ] Bounds follow the archetype mechanism described in the archetype document.
+[ ] Similar archetypes are separated by their defining mechanism.
+[ ] The output is valid JSON and contains no extra explanatory text.
